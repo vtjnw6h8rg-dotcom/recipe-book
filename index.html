@@ -87,11 +87,11 @@ const set=(n,save)=>{people[slug]=n=Math.min(max,Math.max(1,n));const k=n/B;$('.
 out.textContent=word(n);mi.disabled=n===1;pl.disabled=n===max;rs.hidden=n===DEF;rs.textContent='Reset to '+DEF;const less=c.dataset.small&&n<=B/2,tip=c.querySelector('.tip');
 $('.v',root).forEach(x=>x.textContent=less?x.dataset.s:x.dataset.b);
 $('[data-min]',root).forEach(x=>{const [m,l]=x.dataset[less?'s':'b'].split('|');x.dataset.min=m;x.dataset.label='Start '+l+' timer';if(!x.dataset.on)x.textContent=x.dataset.label});
-tip.hidden=k===1;tip.textContent=less?'Cooking times are shortened to match, but they’re estimates, so check it’s tender and cooked through. Use a smaller dish.':k<1?'Cooking times stay about the same. Use a smaller pan or dish so sauces don’t dry out.':'Cooking times aren’t adjusted. Allow longer, use a bigger pan or cook in batches, and check it’s cooked through.';$('.for',root)[0].textContent='for '+word(n);
+tip.hidden=k===1;tip.textContent=c.dataset.tip||(less?'Cooking times are shortened to match, but they’re estimates, so check it’s tender and cooked through. Use a smaller dish.':k<1?'Cooking times stay about the same. Use a smaller pan or dish so sauces don’t dry out.':'Cooking times aren’t adjusted. Allow longer, use a bigger pan or cook in batches, and check it’s cooked through.');$('.for',root)[0].textContent='for '+word(n);
 if(jl)try{const j=JSON.parse(jl.textContent);const [pr,ck]=c.dataset.times.split('|').map(Number),t=less?+c.dataset.small:ck;j.cookTime='PT'+t+'M';j.totalTime='PT'+(pr+t)+'M';j.recipeYield=unit==='batch'?word(n):n+' servings';j.recipeIngredient=$('[data-ing] label',root).map(x=>x.textContent);$('.m li>span',root).forEach((x,i)=>j.recipeInstructions[i].text=x.textContent);jl.textContent=JSON.stringify(j)}catch{}
-if(save)try{localStorage.setItem('cookfor-'+slug,n)}catch{}};
+if(save)try{localStorage.setItem('for-'+slug,n+'|'+Date.now())}catch{}};
 mi.onclick=()=>set(people[slug]-1,1);pl.onclick=()=>set(people[slug]+1,1);rs.onclick=()=>{set(DEF,1);pl.focus()};
-let n0=DEF;try{n0=parseInt(localStorage.getItem('cookfor-'+slug))||DEF}catch{}set(n0)});
+let n0=DEF;try{const [sn,st]=(localStorage.getItem('for-'+slug)||'').split('|').map(Number);if(sn&&Date.now()-st<12*36e5)n0=sn}catch{}set(n0)});
 let ac,lock;const timers=[];
 const beep=()=>{if(!ac)return;for(let k=0;k<6;k++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(ac.currentTime+k*.5);o.stop(ac.currentTime+k*.5+.25)}};
 const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}};

@@ -72,7 +72,7 @@
    "text": "Drain the pasta and stir it into the sauce. Stir in the chorizo and serve."
   }
  ]
-}</script><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;700&display=swap"><style>:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0d0a);--ink:light-dark(#2b0f0a,#ffeee8);--red:light-dark(#d8351d,#a92613);--leaf:light-dark(#1f6b3a,#7fd09a);--soft:light-dark(#ffe3da,#3a1a13)}
+}</script><meta name="book-version" content="f56093df99ed"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;700&display=swap"><style>:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0d0a);--ink:light-dark(#2b0f0a,#ffeee8);--red:light-dark(#d8351d,#a92613);--leaf:light-dark(#1f6b3a,#7fd09a);--soft:light-dark(#ffe3da,#3a1a13)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Gabarito,-apple-system,system-ui,sans-serif;overflow-x:clip}
@@ -188,5 +188,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('dialog
 const fmt=s=>(s>=3600?Math.floor(s/3600)+':':'')+`${String(Math.floor(s/60)%60).padStart(s>=3600?2:1,'0')}:${String(s%60).padStart(2,'0')}`;
 const tick=()=>{$('.tm').forEach(x=>x.textContent='');timers.forEach(t=>{const s=Math.max(0,Math.ceil((t.end-Date.now())/1000));if(!s&&!t.rang){t.rang=1;beep()}
 t.b.textContent=s?`${fmt(s)} left, tap to cancel`:'Time’s up, tap to clear';const m=t.d.querySelector('.tm');m.textContent+=(m.textContent?'  ·  ':'')+(s?fmt(s):'Time’s up')})};
+const ver=document.querySelector('meta[name=book-version]')?.content;
+if(ver&&location.protocol.startsWith('http')){const root=location.pathname.replace(/index\.html$/,'').replace(new RegExp($('.pp').length?'[^/]+/$':'$'),'');let busy=0;
+const check=async()=>{if(busy||document.hidden||timers.length||$('dialog[open]').length)return;busy=1;try{const r=await fetch(root+'version.txt?t='+Date.now(),{cache:'no-store'}),v=r.ok&&(await r.text()).trim(),key='tried '+location.pathname;
+if(v&&v!==ver&&sessionStorage.getItem(key)!==v){await fetch(location.pathname,{cache:'reload'});if(!timers.length&&!$('dialog[open]').length){sessionStorage.setItem(key,v);location.reload()}}}catch{}busy=0};
+check();addEventListener('pageshow',e=>{if(e.persisted)check()});document.addEventListener('visibilitychange',check)}
 setInterval(tick,500)}
 </script></body></html>
